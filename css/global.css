@@ -307,7 +307,7 @@ html.is-loading .skip-link {
   border-radius: 0 0 50% 50%;
   transform: translateX(-50%) scaleX(0);
   transform-origin: center;
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .nav-greeting {
@@ -317,7 +317,7 @@ html.is-loading .skip-link {
   font-size: 1rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  transition: opacity 0.3s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease, filter 0.35s ease;
+  transition: opacity 0.22s ease, transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), color 0.22s ease, filter 0.28s ease;
 }
 
 .nav-greeting--english {
@@ -326,8 +326,24 @@ html.is-loading .skip-link {
 
 .nav-greeting--english > span {
   display: inline-block;
-  transition: opacity 0.24s ease, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
-  transition-delay: calc(var(--i) * 24ms);
+  transition: opacity 0.18s ease, transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--i) * 14ms);
+}
+
+.nav-greeting--english > span.is-decoded {
+  animation: greeting-letter-settle 0.4s ease both;
+}
+
+@keyframes greeting-letter-settle {
+  from {
+    color: var(--accent);
+    transform: scale(1.2);
+  }
+
+  to {
+    color: var(--text);
+    transform: scale(1);
+  }
 }
 
 .nav-greeting--native {
@@ -436,6 +452,31 @@ html.is-loading .skip-link {
 .nav-brand:focus-visible .nav-greeting-stack::after,
 .nav-brand.is-greeting-active .nav-greeting-stack::after {
   transform: translateX(-50%) scaleX(1);
+}
+
+.nav-brand.suppress-hover .nav-greeting--english > span {
+  opacity: 1;
+  transform: none;
+}
+
+.nav-brand.suppress-hover .nav-greeting--native {
+  opacity: 0;
+  transform: translateY(65%) scale(0.82);
+  filter: blur(3px);
+  transition-delay: 0s;
+}
+
+.nav-brand.suppress-hover .nav-sun-dot {
+  transform: translateX(-50%) translateY(10px) scale(0);
+}
+
+.nav-brand.suppress-hover .nav-namaste-mark {
+  opacity: 0;
+  transform: translateY(1px) scale(0.6);
+}
+
+.nav-brand.suppress-hover .nav-greeting-stack::after {
+  transform: translateX(-50%) scaleX(0);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -13,6 +13,60 @@ let smoothScrollRaf = null;
 let preloaderDone = false;
 let startDecodeSequence = null; // To be populated later
 const startBtn = document.getElementById('startBtn');
+const navBrand = document.querySelector('.nav-brand');
+let greetingTransitionTimer = null;
+const greetingLetters = [...document.querySelectorAll('.nav-greeting--english > span')];
+let greetingScrambleTimers = [];
+const greetingScrambleCharacters = '!<>-_\\/[]{}—=+*^?#_';
+
+function playGreetingDecode() {
+  if (!greetingLetters.length) return;
+
+  greetingScrambleTimers.forEach(window.clearInterval);
+  greetingScrambleTimers = [];
+
+  greetingLetters.forEach((letter, index) => {
+    if (!letter.dataset.letter) letter.dataset.letter = letter.textContent;
+    let iterations = 0;
+    const maxIterations = 8 + (index * 3);
+    const timer = window.setInterval(() => {
+      if (iterations >= maxIterations) {
+        window.clearInterval(timer);
+        letter.textContent = letter.dataset.letter;
+        letter.classList.remove('is-decoded');
+        void letter.offsetWidth;
+        letter.classList.add('is-decoded');
+        window.setTimeout(() => letter.classList.remove('is-decoded'), 400);
+        return;
+      }
+
+      letter.textContent = greetingScrambleCharacters[Math.floor(Math.random() * greetingScrambleCharacters.length)];
+      iterations++;
+    }, 50);
+    greetingScrambleTimers.push(timer);
+  });
+}
+
+if (navBrand) {
+  navBrand.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
+
+    window.clearTimeout(greetingTransitionTimer);
+    navBrand.classList.remove('is-greeting-active');
+    void navBrand.offsetWidth;
+    navBrand.classList.add('is-greeting-active');
+
+    greetingTransitionTimer = window.setTimeout(() => {
+      navBrand.classList.remove('is-greeting-active');
+      navBrand.classList.add('suppress-hover');
+      navBrand.blur();
+      window.setTimeout(playGreetingDecode, 300);
+      window.setTimeout(() => navBrand.classList.remove('suppress-hover'), 2100);
+    }, 1100);
+  });
+
+  navBrand.addEventListener('mouseleave', () => window.setTimeout(playGreetingDecode, 300));
+}
 
 function finishPreload() {
   if (preloaderDone) return;
@@ -36,6 +90,7 @@ function finishPreload() {
   if (window.startDecodeSequence) {
     setTimeout(window.startDecodeSequence, 500);
   }
+  window.setTimeout(playGreetingDecode, 1000);
 }
 window.finishPreload = finishPreload;
 
@@ -173,7 +228,9 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined' && !pref
   };
 
   // === Ultra-Premium Minh Pham Style Text Animations ===
-  const greeting = document.querySelector('.nav-greeting');
+  // The greeting decoder is intentionally library-independent and initialized
+  // above so it works on touchscreens as well as desktop.
+  const greeting = null;
   if (greeting) {
     const originalText = greeting.dataset.original || greeting.textContent.trim();
     greeting.dataset.original = originalText;
@@ -210,30 +267,41 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined' && !pref
 
     // 1. "Animated into Namastey" - Page Load Decode Sequence (Minh Pham signature)
     const scrambleChars = '!<>-_\\/[]{}—=+*^?#_';
+    let scrambleIntervals = [];
+
+    const playGreetingDecode = () => {
+      scrambleIntervals.forEach(window.clearInterval);
+      scrambleIntervals = [];
+
+      chars.forEach((c, i) => {
+        let iterations = 0;
+        const maxIterations = 8 + (i * 3);
+        const scrambleInterval = window.setInterval(() => {
+          if (iterations >= maxIterations) {
+            window.clearInterval(scrambleInterval);
+            c.mainChar.textContent = c.char;
+            c.hoverChar.textContent = c.char;
+            gsap.fromTo(c.mainChar, { color: 'var(--accent)', scale: 1.2 }, { color: 'var(--text)', scale: 1, duration: 0.4 });
+            return;
+          }
+
+          const randomChar = scrambleChars[Math.floor(Math.random() * scrambleChars.length)];
+          c.mainChar.textContent = randomChar;
+          c.hoverChar.textContent = randomChar;
+          iterations++;
+        }, 50);
+        scrambleIntervals.push(scrambleInterval);
+      });
+    };
+
     const oldStart = window.startDecodeSequence;
     window.startDecodeSequence = () => {
       if (oldStart) oldStart();
-      gsap.delayedCall(0.5, () => {
-        chars.forEach((c, i) => {
-          let iterations = 0;
-          const maxIterations = 8 + (i * 3); // Staggered reveal
-
-          let scrambleInterval = setInterval(() => {
-            if (iterations >= maxIterations) {
-              clearInterval(scrambleInterval);
-              c.mainChar.textContent = c.char;
-              c.hoverChar.textContent = c.char;
-              gsap.fromTo(c.mainChar, { color: 'var(--accent)', scale: 1.2 }, { color: 'var(--text)', scale: 1, duration: 0.4 });
-            } else {
-              const randomChar = scrambleChars[Math.floor(Math.random() * scrambleChars.length)];
-              c.mainChar.textContent = randomChar;
-              c.hoverChar.textContent = randomChar;
-              iterations++;
-            }
-          }, 50);
-        });
-      });
+      gsap.delayedCall(0.5, playGreetingDecode);
     };
+
+    document.addEventListener('namastey:decode', playGreetingDecode);
+    navBrand?.addEventListener('mouseleave', () => window.setTimeout(playGreetingDecode, 180));
 
     // 2. 3D Hover Roll Effect
     greeting.addEventListener('mouseenter', () => {
@@ -532,4 +600,3 @@ if (!isTouchDevice) {
 
 
   // === Mask tracking circle removed as requested ('remove the circle') ===
-

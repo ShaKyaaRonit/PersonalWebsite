@@ -15,6 +15,37 @@ let startDecodeSequence = null; // To be populated later
 const startBtn = document.getElementById('startBtn');
 const navBrand = document.querySelector('.nav-brand');
 let greetingTransitionTimer = null;
+const greetingLetters = [...document.querySelectorAll('.nav-greeting--english > span')];
+let greetingScrambleTimers = [];
+const greetingScrambleCharacters = '!<>-_\\/[]{}—=+*^?#_';
+
+function playGreetingDecode() {
+  if (!greetingLetters.length) return;
+
+  greetingScrambleTimers.forEach(window.clearInterval);
+  greetingScrambleTimers = [];
+
+  greetingLetters.forEach((letter, index) => {
+    if (!letter.dataset.letter) letter.dataset.letter = letter.textContent;
+    let iterations = 0;
+    const maxIterations = 8 + (index * 3);
+    const timer = window.setInterval(() => {
+      if (iterations >= maxIterations) {
+        window.clearInterval(timer);
+        letter.textContent = letter.dataset.letter;
+        letter.classList.remove('is-decoded');
+        void letter.offsetWidth;
+        letter.classList.add('is-decoded');
+        window.setTimeout(() => letter.classList.remove('is-decoded'), 400);
+        return;
+      }
+
+      letter.textContent = greetingScrambleCharacters[Math.floor(Math.random() * greetingScrambleCharacters.length)];
+      iterations++;
+    }, 50);
+    greetingScrambleTimers.push(timer);
+  });
+}
 
 if (navBrand) {
   navBrand.addEventListener('pointerdown', (event) => {
@@ -27,9 +58,14 @@ if (navBrand) {
 
     greetingTransitionTimer = window.setTimeout(() => {
       navBrand.classList.remove('is-greeting-active');
-      document.dispatchEvent(new CustomEvent('namastey:decode'));
-    }, 1800);
+      navBrand.classList.add('suppress-hover');
+      navBrand.blur();
+      window.setTimeout(playGreetingDecode, 300);
+      window.setTimeout(() => navBrand.classList.remove('suppress-hover'), 2100);
+    }, 1100);
   });
+
+  navBrand.addEventListener('mouseleave', () => window.setTimeout(playGreetingDecode, 300));
 }
 
 function finishPreload() {
@@ -54,6 +90,7 @@ function finishPreload() {
   if (window.startDecodeSequence) {
     setTimeout(window.startDecodeSequence, 500);
   }
+  window.setTimeout(playGreetingDecode, 1000);
 }
 window.finishPreload = finishPreload;
 
@@ -191,7 +228,9 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined' && !pref
   };
 
   // === Ultra-Premium Minh Pham Style Text Animations ===
-  const greeting = document.querySelector('.nav-greeting');
+  // The greeting decoder is intentionally library-independent and initialized
+  // above so it works on touchscreens as well as desktop.
+  const greeting = null;
   if (greeting) {
     const originalText = greeting.dataset.original || greeting.textContent.trim();
     greeting.dataset.original = originalText;

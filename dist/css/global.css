@@ -283,53 +283,210 @@ html.is-loading .skip-link {
 .nav-brand {
   text-decoration: none;
   color: var(--text);
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: inline-block;
+}
+
+.nav-greeting-stack {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 8.5rem;
+  min-height: 2.35rem;
+  overflow: hidden;
+}
+
+.nav-greeting-stack::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 4.8rem;
+  height: 5px;
+  border: solid #e3a72f;
+  border-width: 0 0 1.5px;
+  border-radius: 0 0 50% 50%;
+  transform: translateX(-50%) scaleX(0);
+  transform-origin: center;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .nav-greeting {
+  grid-area: 1 / 1;
   font-family: 'Syne', sans-serif;
   font-weight: 700;
   font-size: 1rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  display: inline-block;
+  transition: opacity 0.22s ease, transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), color 0.22s ease, filter 0.28s ease;
 }
 
-.nav-namaste-icon {
-  font-size: 1.25rem;
+.nav-greeting--english {
+  display: flex;
+}
+
+.nav-greeting--english > span {
+  display: inline-block;
+  transition: opacity 0.18s ease, transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--i) * 14ms);
+}
+
+.nav-greeting--english > span.is-decoded {
+  animation: greeting-letter-settle 0.4s ease both;
+}
+
+@keyframes greeting-letter-settle {
+  from {
+    color: var(--accent);
+    transform: scale(1.2);
+  }
+
+  to {
+    color: var(--text);
+    transform: scale(1);
+  }
+}
+
+.nav-greeting--native {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--text);
   opacity: 0;
-  transform: translateY(10px) rotate(20deg);
-  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  place-items: center;
+  transform: translateY(65%) scale(0.82);
+  filter: blur(3px);
+}
+
+.nav-native-word {
+  position: relative;
   display: inline-block;
-  transform-origin: bottom center;
+  line-height: 1;
 }
 
-.nav-brand:hover .nav-namaste-icon {
+.nav-sun-dot {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e3a72f;
+  box-shadow: 0 0 0 4px color-mix(in srgb, #e3a72f 13%, transparent);
+  transform: translateX(-50%) translateY(10px) scale(0);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.22s;
+}
+
+.nav-namaste-mark {
+  width: 22px;
+  height: 18px;
+  overflow: visible;
+  transform: translateY(1px) scale(0.6);
+  transform-origin: center bottom;
+  opacity: 0;
+  transition: opacity 0.25s ease 0.32s, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.28s;
+}
+
+.nav-lotus {
+  fill: #efb94f;
+  stroke: #24201d;
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+
+.nav-lotus--back {
+  fill: #d99325;
+}
+
+.nav-lotus--center {
+  fill: #ffd878;
+}
+
+.nav-lotus-base {
+  fill: var(--accent);
+  stroke: #24201d;
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+
+.nav-brand:hover .nav-greeting--english > span,
+.nav-brand:focus-visible .nav-greeting--english > span,
+.nav-brand.is-greeting-active .nav-greeting--english > span {
+  opacity: 0;
+  transform: translateY(-18px) rotate(-4deg);
+}
+
+.nav-brand:hover .nav-greeting--english > span:nth-child(even),
+.nav-brand:focus-visible .nav-greeting--english > span:nth-child(even),
+.nav-brand.is-greeting-active .nav-greeting--english > span:nth-child(even) {
+  transform: translateY(-22px) rotate(4deg);
+}
+
+.nav-brand:hover .nav-greeting--native,
+.nav-brand:focus-visible .nav-greeting--native,
+.nav-brand.is-greeting-active .nav-greeting--native {
   opacity: 1;
-  transform: translateY(0) rotate(0deg);
-  animation: namaste-bow 1.5s ease-in-out infinite;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+  transition-delay: 0.16s;
 }
 
-@keyframes namaste-bow {
-
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-
-  25% {
-    transform: translateY(1px) rotate(10deg);
-  }
-
-  75% {
-    transform: translateY(1px) rotate(-10deg);
-  }
+.nav-brand:hover .nav-sun-dot,
+.nav-brand:focus-visible .nav-sun-dot,
+.nav-brand.is-greeting-active .nav-sun-dot {
+  transform: translateX(-50%) translateY(0) scale(1);
 }
 
-.nav-brand:hover .nav-greeting {
-  color: var(--accent);
+.nav-brand:hover .nav-namaste-mark,
+.nav-brand:focus-visible .nav-namaste-mark,
+.nav-brand.is-greeting-active .nav-namaste-mark {
+  opacity: 1;
+  transform: translateY(1px) scale(1);
+}
+
+.nav-brand:hover .nav-greeting-stack::after,
+.nav-brand:focus-visible .nav-greeting-stack::after,
+.nav-brand.is-greeting-active .nav-greeting-stack::after {
+  transform: translateX(-50%) scaleX(1);
+}
+
+.nav-brand.suppress-hover .nav-greeting--english > span {
+  opacity: 1;
+  transform: none;
+}
+
+.nav-brand.suppress-hover .nav-greeting--native {
+  opacity: 0;
+  transform: translateY(65%) scale(0.82);
+  filter: blur(3px);
+  transition-delay: 0s;
+}
+
+.nav-brand.suppress-hover .nav-sun-dot {
+  transform: translateX(-50%) translateY(10px) scale(0);
+}
+
+.nav-brand.suppress-hover .nav-namaste-mark {
+  opacity: 0;
+  transform: translateY(1px) scale(0.6);
+}
+
+.nav-brand.suppress-hover .nav-greeting-stack::after {
+  transform: translateX(-50%) scaleX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-greeting,
+  .nav-greeting--english > span,
+  .nav-sun-dot,
+  .nav-namaste-mark,
+  .nav-greeting-stack::after {
+    transition-duration: 0.01ms;
+  }
 }
 
 .nav-toggle {

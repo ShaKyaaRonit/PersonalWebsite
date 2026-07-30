@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="./vendor/fontsource/syne/700.css">
   <link rel="stylesheet" href="./vendor/fontsource/syne/800.css">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
-  <link rel="stylesheet" href="./css/global.css?v=20260416-2">
+  <link rel="stylesheet" href="./css/global.css?v=20260730-10">
   <style>
     /* Instant CSS injection as fallback */
     .premium-start-btn { pointer-events: all; z-index: 99999999; position: relative; }
@@ -49,9 +49,24 @@
     <div class="ambient-glow"></div>
     <header class="header">
       <nav id="nav" class="nav" role="navigation">
-        <a href="index.html" class="nav-brand">
-          <span class="nav-greeting">NAMASTEY</span>
-          <span class="nav-namaste-icon" aria-hidden="true">&#128591;</span>
+        <a href="#main" class="nav-brand" aria-label="Namastey — Go to main content">
+          <span class="nav-greeting-stack">
+            <span class="nav-greeting nav-greeting--english" aria-hidden="true">
+              <span style="--i: 0">N</span><span style="--i: 1">A</span><span style="--i: 2">M</span><span style="--i: 3">A</span><span style="--i: 4">S</span><span style="--i: 5">T</span><span style="--i: 6">E</span><span style="--i: 7">Y</span>
+            </span>
+            <span class="nav-greeting nav-greeting--native" aria-hidden="true">
+              <span class="nav-native-word">
+                <span class="nav-sun-dot"></span>
+                <span>नमस्ते</span>
+              </span>
+              <svg class="nav-namaste-mark" viewBox="0 0 34 28" role="presentation">
+                <path class="nav-lotus nav-lotus--back" d="M16.9 22.7C10.6 21.6 6.4 17.9 4.3 12c5.8.2 10.2 3.7 12.6 10.7Zm.2 0C23.4 21.6 27.6 17.9 29.7 12c-5.8.2-10.2 3.7-12.6 10.7Z" />
+                <path class="nav-lotus nav-lotus--middle" d="M17 22.6c-4.8-3.7-6.3-8.5-4.4-14.2 4.4 3 5.9 7.8 4.4 14.2Zm0 0c4.8-3.7 6.3-8.5 4.4-14.2-4.4 3-5.9 7.8-4.4 14.2Z" />
+                <path class="nav-lotus nav-lotus--center" d="M17 21.6c-3.8-5-3.8-10.2 0-15.7 3.8 5.5 3.8 10.7 0 15.7Z" />
+                <path class="nav-lotus-base" d="M3.5 21.2c4.2 3.4 8.7 4.6 13.5 3.5 4.8 1.1 9.3-.1 13.5-3.5-2.3 5-7 6.7-13.5 5.3-6.5 1.4-11.2-.3-13.5-5.3Z" />
+              </svg>
+            </span>
+          </span>
         </a>
         <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
           <i class="ri-menu-line nav-icon-menu"></i>
@@ -109,7 +124,7 @@
   </div>
   <script src="./vendor/gsap/gsap.min.js"></script>
   <script src="./vendor/gsap/ScrollTrigger.min.js"></script>
-  <script src="./javascript/script.js?v=20260416-2"></script>
+  <script src="./javascript/script.js?v=20260730-10"></script>
 </body>
 
 </html>
