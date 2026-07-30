@@ -13,6 +13,24 @@ let smoothScrollRaf = null;
 let preloaderDone = false;
 let startDecodeSequence = null; // To be populated later
 const startBtn = document.getElementById('startBtn');
+const navBrand = document.querySelector('.nav-brand');
+let greetingTransitionTimer = null;
+
+if (navBrand) {
+  navBrand.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
+
+    window.clearTimeout(greetingTransitionTimer);
+    navBrand.classList.remove('is-greeting-active');
+    void navBrand.offsetWidth;
+    navBrand.classList.add('is-greeting-active');
+
+    greetingTransitionTimer = window.setTimeout(() => {
+      navBrand.classList.remove('is-greeting-active');
+      document.dispatchEvent(new CustomEvent('namastey:decode'));
+    }, 1800);
+  });
+}
 
 function finishPreload() {
   if (preloaderDone) return;
@@ -210,30 +228,41 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined' && !pref
 
     // 1. "Animated into Namastey" - Page Load Decode Sequence (Minh Pham signature)
     const scrambleChars = '!<>-_\\/[]{}—=+*^?#_';
+    let scrambleIntervals = [];
+
+    const playGreetingDecode = () => {
+      scrambleIntervals.forEach(window.clearInterval);
+      scrambleIntervals = [];
+
+      chars.forEach((c, i) => {
+        let iterations = 0;
+        const maxIterations = 8 + (i * 3);
+        const scrambleInterval = window.setInterval(() => {
+          if (iterations >= maxIterations) {
+            window.clearInterval(scrambleInterval);
+            c.mainChar.textContent = c.char;
+            c.hoverChar.textContent = c.char;
+            gsap.fromTo(c.mainChar, { color: 'var(--accent)', scale: 1.2 }, { color: 'var(--text)', scale: 1, duration: 0.4 });
+            return;
+          }
+
+          const randomChar = scrambleChars[Math.floor(Math.random() * scrambleChars.length)];
+          c.mainChar.textContent = randomChar;
+          c.hoverChar.textContent = randomChar;
+          iterations++;
+        }, 50);
+        scrambleIntervals.push(scrambleInterval);
+      });
+    };
+
     const oldStart = window.startDecodeSequence;
     window.startDecodeSequence = () => {
       if (oldStart) oldStart();
-      gsap.delayedCall(0.5, () => {
-        chars.forEach((c, i) => {
-          let iterations = 0;
-          const maxIterations = 8 + (i * 3); // Staggered reveal
-
-          let scrambleInterval = setInterval(() => {
-            if (iterations >= maxIterations) {
-              clearInterval(scrambleInterval);
-              c.mainChar.textContent = c.char;
-              c.hoverChar.textContent = c.char;
-              gsap.fromTo(c.mainChar, { color: 'var(--accent)', scale: 1.2 }, { color: 'var(--text)', scale: 1, duration: 0.4 });
-            } else {
-              const randomChar = scrambleChars[Math.floor(Math.random() * scrambleChars.length)];
-              c.mainChar.textContent = randomChar;
-              c.hoverChar.textContent = randomChar;
-              iterations++;
-            }
-          }, 50);
-        });
-      });
+      gsap.delayedCall(0.5, playGreetingDecode);
     };
+
+    document.addEventListener('namastey:decode', playGreetingDecode);
+    navBrand?.addEventListener('mouseleave', () => window.setTimeout(playGreetingDecode, 180));
 
     // 2. 3D Hover Roll Effect
     greeting.addEventListener('mouseenter', () => {
@@ -532,4 +561,3 @@ if (!isTouchDevice) {
 
 
   // === Mask tracking circle removed as requested ('remove the circle') ===
-

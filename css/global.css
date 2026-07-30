@@ -398,18 +398,21 @@ html.is-loading .skip-link {
 }
 
 .nav-brand:hover .nav-greeting--english > span,
-.nav-brand:focus-visible .nav-greeting--english > span {
+.nav-brand:focus-visible .nav-greeting--english > span,
+.nav-brand.is-greeting-active .nav-greeting--english > span {
   opacity: 0;
   transform: translateY(-18px) rotate(-4deg);
 }
 
 .nav-brand:hover .nav-greeting--english > span:nth-child(even),
-.nav-brand:focus-visible .nav-greeting--english > span:nth-child(even) {
+.nav-brand:focus-visible .nav-greeting--english > span:nth-child(even),
+.nav-brand.is-greeting-active .nav-greeting--english > span:nth-child(even) {
   transform: translateY(-22px) rotate(4deg);
 }
 
 .nav-brand:hover .nav-greeting--native,
-.nav-brand:focus-visible .nav-greeting--native {
+.nav-brand:focus-visible .nav-greeting--native,
+.nav-brand.is-greeting-active .nav-greeting--native {
   opacity: 1;
   transform: translateY(0) scale(1);
   filter: blur(0);
@@ -417,18 +420,21 @@ html.is-loading .skip-link {
 }
 
 .nav-brand:hover .nav-sun-dot,
-.nav-brand:focus-visible .nav-sun-dot {
+.nav-brand:focus-visible .nav-sun-dot,
+.nav-brand.is-greeting-active .nav-sun-dot {
   transform: translateX(-50%) translateY(0) scale(1);
 }
 
 .nav-brand:hover .nav-namaste-mark,
-.nav-brand:focus-visible .nav-namaste-mark {
+.nav-brand:focus-visible .nav-namaste-mark,
+.nav-brand.is-greeting-active .nav-namaste-mark {
   opacity: 1;
   transform: translateY(1px) scale(1);
 }
 
 .nav-brand:hover .nav-greeting-stack::after,
-.nav-brand:focus-visible .nav-greeting-stack::after {
+.nav-brand:focus-visible .nav-greeting-stack::after,
+.nav-brand.is-greeting-active .nav-greeting-stack::after {
   transform: translateX(-50%) scaleX(1);
 }
 
