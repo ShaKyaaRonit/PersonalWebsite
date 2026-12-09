@@ -3,9 +3,6 @@ document.addEventListener('contextmenu', (e) => {
   if (e.target.tagName === 'IMG') e.preventDefault();
 });
 
-const navToggle = document.getElementById('navToggle');
-const navMenu = document.getElementById('navMenu');
-const navOverlay = document.getElementById('navOverlay');
 const header = document.querySelector('.header');
 const preloader = document.getElementById('site-preloader');
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -117,14 +114,6 @@ syncHeaderOffset();
 window.addEventListener('load', syncHeaderOffset);
 window.addEventListener('resize', syncHeaderOffset);
 
-function closeNav() {
-  navMenu?.classList.remove('open');
-  navOverlay?.classList.remove('visible');
-  navToggle?.classList.remove('active');
-  navToggle?.setAttribute('aria-expanded', 'false');
-  document.body.style.overflow = '';
-}
-
 function smoothScrollToY(targetY, duration = 650) {
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   const finalY = Math.min(Math.max(targetY, 0), maxScroll);
@@ -171,7 +160,6 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     e.preventDefault();
     const headerOffset = header?.offsetHeight || 0;
     const targetY = target.getBoundingClientRect().top + window.scrollY - headerOffset;
-    closeNav();
     if (target.getAttribute('tabindex') === '-1') target.focus({ preventScroll: true });
     smoothScrollToY(targetY);
   });
@@ -197,19 +185,12 @@ const themeToggle = document.getElementById('themeToggle');
 function setTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   localStorage.setItem('theme', theme);
+  const nextThemeLabel = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+  themeToggle?.setAttribute('aria-label', nextThemeLabel);
+  themeToggle?.setAttribute('title', nextThemeLabel);
 }
 setTheme(localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 themeToggle?.addEventListener('click', () => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
-
-// Mobile menu
-navToggle?.addEventListener('click', () => {
-  const isOpen = navMenu?.classList.toggle('open');
-  navOverlay?.classList.toggle('visible', isOpen);
-  navToggle?.classList.toggle('active', isOpen);
-  navToggle?.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-  document.body.style.overflow = isOpen ? 'hidden' : '';
-});
-navOverlay?.addEventListener('click', closeNav);
 
 // Render the live site at desktop width and scale it to its preview card.
 const livePreviews = document.querySelectorAll('[data-live-preview]');
@@ -559,7 +540,7 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined' && !pref
 
 
 // === Fully Animated Premium Custom Cursor ===
-const interactiveSelector = 'a, button, input, .btn-primary, .focus-visual, .nav-toggle, .theme-toggle, .work-link, .contact-link';
+const interactiveSelector = 'a, button, input, .btn-primary, .focus-visual, .theme-toggle, .work-link, .contact-link';
 
 function spawnNoteBurst(x, y, count = 6) {
   const notes = ['\u2669', '\u266A', '\u266B', '\u266C'];

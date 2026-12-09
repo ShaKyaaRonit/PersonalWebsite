@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="./vendor/fontsource/syne/700.css">
   <link rel="stylesheet" href="./vendor/fontsource/syne/800.css">
   <link href="./vendor/remixicon/fonts/remixicon.css" rel="stylesheet">
-  <link rel="stylesheet" href="./css/global.css?v=20260730-10">
+  <link rel="stylesheet" href="./css/global.css?v=20260730-15">
   <link rel="stylesheet" href="./css/projects.css?v=28">
 </head>
 
@@ -52,16 +52,21 @@
             </span>
           </span>
         </a>
-        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
-          <i class="ri-menu-line nav-icon-menu"></i>
-          <i class="ri-close-line nav-icon-close"></i>
-        </button>
-        <div class="nav-overlay" id="navOverlay" aria-hidden="true"></div>
-        <div class="nav-right" id="navMenu">
-          <a href="projects.html" class="nav-link" aria-current="page">Projects</a>
+        <div class="nav-right">
+          <a href="projects.html" class="nav-link" aria-label="Projects" aria-current="page">
+            <span class="nav-link-label">Projects</span>
+            <span class="nav-link-icon" aria-hidden="true">
+              <i class="ri-folder-line"></i>
+              <span class="nav-face"></span>
+            </span>
+          </a>
           <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">
-            <i class="ri-moon-line theme-icon-moon"></i>
-            <i class="ri-sun-line theme-icon-sun"></i>
+            <span class="theme-icon theme-icon-moon" aria-hidden="true">
+              <i class="ri-moon-line"></i><span class="theme-sleep"></span>
+            </span>
+            <span class="theme-icon theme-icon-sun" aria-hidden="true">
+              <i class="ri-sun-line"></i><span class="theme-smile"></span>
+            </span>
           </button>
         </div>
       </nav>
@@ -183,7 +188,7 @@
     </button>
   </div>
   <script src="./vendor/gsap/gsap.min.js"></script>
-  <script src="./javascript/script.js?v=20260730-17"></script>
+  <script src="./javascript/script.js?v=20260730-19"></script>
 </body>
 
 </html>

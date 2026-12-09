@@ -489,36 +489,6 @@ html.is-loading .skip-link {
   }
 }
 
-.nav-toggle {
-  display: none;
-  width: 44px;
-  height: 44px;
-  border: none;
-  background: transparent;
-  color: var(--text);
-  font-size: 1.5rem;
-  cursor: pointer;
-  padding: 0;
-  align-items: center;
-  justify-content: center;
-}
-
-.nav-overlay {
-  display: none;
-}
-
-.nav-icon-close {
-  display: none;
-}
-
-.nav-toggle.active .nav-icon-menu {
-  display: none;
-}
-
-.nav-toggle.active .nav-icon-close {
-  display: block;
-}
-
 .nav-right {
   display: flex;
   align-items: center;
@@ -531,6 +501,11 @@ html.is-loading .skip-link {
   text-decoration: none;
   color: var(--text-muted);
   transition: color 0.2s ease;
+}
+
+.nav-link-icon,
+.nav-face {
+  display: none;
 }
 
 .nav-link:hover {
@@ -557,8 +532,54 @@ html.is-loading .skip-link {
   border-color: var(--accent);
 }
 
+.theme-icon {
+  position: relative;
+  display: block;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.theme-icon i {
+  display: block;
+}
+
+.theme-icon-moon {
+  color: #535080;
+}
+
+.theme-sleep {
+  position: absolute;
+  inset: 49% auto auto 23%;
+  width: 0.23em;
+  height: 0.12em;
+  border-bottom: 1px solid currentColor;
+  border-radius: 50%;
+  rotate: 18deg;
+}
+
 .theme-icon-sun {
   display: none;
+  color: #f6be62;
+}
+
+.theme-smile {
+  position: absolute;
+  inset: 49% auto auto 40%;
+  width: 0.2em;
+  height: 0.13em;
+  border-bottom: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.theme-smile::before {
+  position: absolute;
+  inset: -1px auto auto 0;
+  width: 1.25px;
+  height: 1.25px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 3px 0 currentColor;
+  content: '';
 }
 
 [data-theme="dark"] .theme-icon-moon {
@@ -566,7 +587,21 @@ html.is-loading .skip-link {
 }
 
 [data-theme="dark"] .theme-icon-sun {
-  display: inline-block;
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-icon {
+    transition: rotate 0.2s ease-out;
+  }
+
+  .theme-toggle:is(:hover, :focus-visible) .theme-icon-sun {
+    rotate: 12deg;
+  }
+
+  .theme-toggle:is(:hover, :focus-visible) .theme-icon-moon {
+    rotate: -10deg;
+  }
 }
 
 /* === Hero === */
@@ -949,61 +984,79 @@ button:focus-visible {
 
 /* === Mobile === */
 @media (max-width: 768px) {
-  .nav-toggle {
-    display: flex;
-    position: relative;
-    z-index: 101;
-  }
-
-  .nav-overlay.visible {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.4);
-    z-index: 98;
-    backdrop-filter: blur(4px);
-  }
-
   .nav-right {
-    position: fixed;
-    top: 0;
-    right: -100%;
-    width: min(280px, 85vw);
-    height: 100vh;
-    background: var(--bg);
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 3rem;
-    padding: 2rem;
-    z-index: 99;
-    border-left: 1px solid var(--border);
-    transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    gap: 0.5rem;
   }
 
+  .nav-link:has(.nav-link-icon),
   .theme-toggle {
-    order: 2;
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
   }
 
-  .nav-link {
-    order: 1;
+  .nav-link:has(.nav-link-icon) {
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    font-size: 1.2rem;
   }
 
-  .nav-right .nav-link {
-    font-size: 1.5rem;
-    font-weight: 600;
+  .nav-link:has(.nav-link-icon):hover,
+  .nav-link:has(.nav-link-icon)[aria-current="page"],
+  .theme-toggle:hover {
+    border-color: var(--border);
+    background: var(--accent-soft);
+    color: var(--accent);
   }
 
-  .nav-right.open {
-    right: 0;
+  .nav-link-label {
+    display: none;
   }
 
-  .nav-right .theme-toggle {
-    align-self: flex-start;
+  .nav-link-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    font-size: 1.45rem;
+    line-height: 1;
   }
 
-  .nav-right .nav-link {
-    font-size: 1.1rem;
+  .nav-face {
+    position: absolute;
+    display: flex;
+    gap: 3px;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+  }
+
+  .nav-face::before,
+  .nav-face::after {
+    width: 2.5px;
+    height: 3.5px;
+    border-radius: 50%;
+    background: currentColor;
+    content: '';
+  }
+
+  .nav-link-icon .nav-face {
+    inset-block-start: 55%;
+  }
+
+}
+
+@keyframes nav-face-blink {
+  0%, 100% { transform: scaleY(1); }
+  45%, 55% { transform: scaleY(0.15); }
+}
+
+@media (max-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .nav-link:is(:hover, :focus-visible) .nav-face {
+    animation: nav-face-blink 0.4s ease-in-out;
+  }
+
+  .nav-link:active .nav-face {
+    transform: scaleY(0.15);
   }
 }
 
@@ -1184,16 +1237,8 @@ button:focus-visible {
   .skip-link,
   .back-to-top,
   .theme-toggle,
-  .nav-toggle,
   .nav-link {
     display: none !important;
-  }
-
-  .nav-right {
-    position: static !important;
-    width: auto !important;
-    height: auto !important;
-    flex-direction: row !important;
   }
 
   body {
