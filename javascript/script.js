@@ -192,6 +192,29 @@ function setTheme(theme) {
 setTheme(localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 themeToggle?.addEventListener('click', () => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
 
+const navDisclosure = document.getElementById('navDisclosure');
+const navActions = document.getElementById('navActions');
+if (navDisclosure && navActions) {
+  function setNavExpanded(expanded) {
+    navDisclosure.setAttribute('aria-expanded', String(expanded));
+    navDisclosure.setAttribute('aria-label', expanded ? 'Close menu' : 'Open menu');
+    if (expanded) {
+      navActions.querySelector('a')?.focus();
+    } else {
+      navDisclosure.focus();
+    }
+  }
+
+  navDisclosure.hidden = false;
+  navDisclosure.addEventListener('click', () => setNavExpanded(navDisclosure.getAttribute('aria-expanded') !== 'true'));
+  navDisclosure.parentElement.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && navDisclosure.getAttribute('aria-expanded') === 'true' && navDisclosure.offsetWidth) {
+      event.preventDefault();
+      setNavExpanded(false);
+    }
+  });
+}
+
 // Render the live site at desktop width and scale it to its preview card.
 const livePreviews = document.querySelectorAll('[data-live-preview]');
 if (livePreviews.length && typeof ResizeObserver !== 'undefined') {

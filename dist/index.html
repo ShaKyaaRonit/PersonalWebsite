@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="./vendor/fontsource/syne/700.css">
   <link rel="stylesheet" href="./vendor/fontsource/syne/800.css">
   <link href="./vendor/remixicon/fonts/remixicon.css" rel="stylesheet">
-  <link rel="stylesheet" href="./css/global.css?v=20260730-15">
+  <link rel="stylesheet" href="./css/global.css?v=20260730-16">
   <style>
     /* Instant CSS injection as fallback */
     .premium-start-btn { pointer-events: all; z-index: 99999999; position: relative; }
@@ -74,20 +74,27 @@
           </span>
         </a>
         <div class="nav-right">
-          <a href="projects.html" class="nav-link" aria-label="Projects">
-            <span class="nav-link-label">Projects</span>
-            <span class="nav-link-icon" aria-hidden="true">
-              <i class="ri-folder-line"></i>
-              <span class="nav-face"></span>
-            </span>
-          </a>
-          <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">
-            <span class="theme-icon theme-icon-moon" aria-hidden="true">
-              <i class="ri-moon-line"></i><span class="theme-sleep"></span>
-            </span>
-            <span class="theme-icon theme-icon-sun" aria-hidden="true">
-              <i class="ri-sun-line"></i><span class="theme-smile"></span>
-            </span>
+          <div class="nav-actions" id="navActions">
+            <a href="projects.html" class="nav-link" aria-label="Projects">
+              <span class="nav-link-label">Projects</span>
+              <span class="nav-link-icon" aria-hidden="true">
+                <i class="ri-folder-line"></i>
+                <span class="nav-face"></span>
+              </span>
+            </a>
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">
+              <span class="theme-icon theme-icon-moon" aria-hidden="true">
+                <i class="ri-moon-line"></i><span class="theme-sleep"></span>
+              </span>
+              <span class="theme-icon theme-icon-sun" aria-hidden="true">
+                <i class="ri-sun-line"></i><span class="theme-smile"></span>
+              </span>
+            </button>
+          </div>
+          <button class="nav-disclosure" id="navDisclosure" type="button" aria-label="Open menu"
+            aria-expanded="false" aria-controls="navActions" hidden>
+            <i class="ri-menu-line nav-disclosure-open" aria-hidden="true"></i>
+            <i class="ri-close-line nav-disclosure-close" aria-hidden="true"></i>
           </button>
         </div>
       </nav>
@@ -134,7 +141,7 @@
   </div>
   <script src="./vendor/gsap/gsap.min.js"></script>
   <script src="./vendor/gsap/ScrollTrigger.min.js"></script>
-  <script src="./javascript/script.js?v=20260730-19"></script>
+  <script src="./javascript/script.js?v=20260730-20"></script>
 </body>
 
 </html>

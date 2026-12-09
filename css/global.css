@@ -489,10 +489,15 @@ html.is-loading .skip-link {
   }
 }
 
-.nav-right {
+.nav-right,
+.nav-actions {
   display: flex;
   align-items: center;
   gap: 1.5rem;
+}
+
+.nav-disclosure {
+  display: none;
 }
 
 .nav-link {
@@ -984,27 +989,52 @@ button:focus-visible {
 
 /* === Mobile === */
 @media (max-width: 768px) {
+  .nav-greeting-stack {
+    width: min(8.5rem, 37vw);
+    min-width: 0;
+  }
+
   .nav-right {
+    flex: none;
+  }
+
+  .nav-right,
+  .nav-actions {
     gap: 0.5rem;
   }
 
   .nav-link:has(.nav-link-icon),
-  .theme-toggle {
+  .theme-toggle,
+  .nav-disclosure:not([hidden]) {
     display: grid;
     place-items: center;
     inline-size: 44px;
     block-size: 44px;
   }
 
-  .nav-link:has(.nav-link-icon) {
+  .nav-link:has(.nav-link-icon),
+  .nav-disclosure {
     border: 1px solid var(--border);
     border-radius: 50%;
     font-size: 1.2rem;
   }
 
+  .nav-disclosure {
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .nav-right:has(.nav-disclosure:not([hidden])[aria-expanded="false"]) .nav-actions,
+  .nav-disclosure[aria-expanded="false"] .nav-disclosure-close,
+  .nav-disclosure[aria-expanded="true"] .nav-disclosure-open {
+    display: none;
+  }
+
   .nav-link:has(.nav-link-icon):hover,
   .nav-link:has(.nav-link-icon)[aria-current="page"],
-  .theme-toggle:hover {
+  .theme-toggle:hover,
+  .nav-disclosure:hover {
     border-color: var(--border);
     background: var(--accent-soft);
     color: var(--accent);
@@ -1237,6 +1267,7 @@ button:focus-visible {
   .skip-link,
   .back-to-top,
   .theme-toggle,
+  .nav-disclosure,
   .nav-link {
     display: none !important;
   }
