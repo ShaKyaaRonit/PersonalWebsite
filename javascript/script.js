@@ -162,6 +162,7 @@ function smoothScrollToY(targetY, duration = 650) {
 }
 
 document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+  if (anchor.closest('.projects-index')) return;
   anchor.addEventListener('click', function (e) {
     const href = this.getAttribute('href');
     if (href === '#') return;
@@ -170,8 +171,9 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     e.preventDefault();
     const headerOffset = header?.offsetHeight || 0;
     const targetY = target.getBoundingClientRect().top + window.scrollY - headerOffset;
-    smoothScrollToY(targetY);
     closeNav();
+    if (target.getAttribute('tabindex') === '-1') target.focus({ preventScroll: true });
+    smoothScrollToY(targetY);
   });
 });
 
@@ -208,6 +210,71 @@ navToggle?.addEventListener('click', () => {
   document.body.style.overflow = isOpen ? 'hidden' : '';
 });
 navOverlay?.addEventListener('click', closeNav);
+
+// Render the live site at desktop width and scale it to its preview card.
+const livePreviews = document.querySelectorAll('[data-live-preview]');
+if (livePreviews.length && typeof ResizeObserver !== 'undefined') {
+  const previewWidth = 1440;
+  const previewHeight = 714;
+  const resizePreviews = new ResizeObserver(entries => {
+    entries.forEach(({ target, contentRect }) => {
+      target.style.setProperty('--preview-scale', contentRect.width / previewWidth);
+    });
+  });
+
+  livePreviews.forEach(preview => {
+    const url = new URL(preview.dataset.livePreview, window.location.href);
+    const sameOrigin = url.origin === window.location.origin;
+    const frame = document.createElement('iframe');
+    frame.className = 'project-live-preview';
+    frame.title = preview.querySelector('img').alt;
+    frame.width = previewWidth;
+    frame.height = previewHeight;
+    frame.tabIndex = -1;
+    frame.setAttribute('aria-hidden', 'true');
+
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 8000);
+    const frameReady = new Promise((resolve, reject) => {
+      const fail = () => reject(new Error('Preview unavailable'));
+      controller.signal.addEventListener('abort', fail, { once: true });
+      frame.addEventListener('error', fail, { once: true });
+      frame.addEventListener('load', () => {
+        if (sameOrigin && !frame.contentDocument?.documentElement.classList.contains('is-project-preview')) {
+          fail();
+          return;
+        }
+        resolve();
+      }, { once: true });
+    });
+    const siteAvailable = fetch(url, { method: 'HEAD', mode: 'no-cors', signal: controller.signal })
+      .then(response => {
+        if (!response.ok && response.type !== 'opaque') throw new Error('Preview site unavailable');
+      });
+
+    Promise.all([frameReady, siteAvailable])
+      .then(() => frame.classList.add('is-loaded'))
+      .catch(() => {
+        controller.abort();
+        frame.remove();
+        preview.classList.add('is-unavailable');
+        resizePreviews.unobserve(preview);
+      })
+      .finally(() => window.clearTimeout(timeout));
+
+    frame.src = url.href;
+    preview.appendChild(frame);
+    resizePreviews.observe(preview);
+  });
+}
+
+document.querySelectorAll('.project-stack-toggle').forEach(button => {
+  button.addEventListener('click', () => {
+    const expanded = button.getAttribute('aria-expanded') === 'true';
+    button.setAttribute('aria-expanded', String(!expanded));
+  });
+  button.hidden = false;
+});
 
 // Back to top
 const backToTop = document.getElementById('backToTop');
@@ -510,11 +577,13 @@ function spawnNoteBurst(x, y, count = 6) {
   }
 }
 
-const isTouchDevice = ('ontouchstart' in window) && (window.innerWidth <= 768);
+const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const canAnimateCursor = typeof gsap !== 'undefined' && hasFinePointer && !prefersReducedMotion;
 
-if (!isTouchDevice) {
+if (canAnimateCursor) {
   const customCursor = document.createElement('div');
   customCursor.className = 'custom-cursor';
+  customCursor.setAttribute('aria-hidden', 'true');
   customCursor.innerHTML = '<i class="ri-music-2-fill" aria-hidden="true"></i>';
   document.body.appendChild(customCursor);
 
@@ -553,7 +622,7 @@ if (!isTouchDevice) {
   document.addEventListener('pointerout', (e) => {
     if (activeHover) {
       const next = e.relatedTarget;
-      if (!next || !next.closest(interactiveSelector)) setHoverState(false);
+      if (!(next instanceof Element) || !next.closest(interactiveSelector)) setHoverState(false);
     }
   });
 
@@ -568,18 +637,18 @@ if (!isTouchDevice) {
       spawnNoteBurst(x, y, 6);
     }
   });
-} else {
+} else if (!prefersReducedMotion) {
   document.addEventListener('click', (e) => {
     if (e.target.closest('.hero-content')) return;
     const x = e.clientX || window.innerWidth / 2;
     const y = e.clientY || window.innerHeight / 2;
     spawnNoteBurst(x, y, 6);
   });
-};
+}
 
   // === Creative Magnetic Hero Image Interaction ===
   const heroWrap = document.querySelector('.hero-image-wrap');
-  if (heroWrap) {
+  if (heroWrap && canAnimateCursor) {
     heroWrap.addEventListener('mousemove', (e) => {
       const rect = heroWrap.getBoundingClientRect();
       const x = e.clientX - rect.left - rect.width / 2;
