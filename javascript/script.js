@@ -3,9 +3,6 @@ document.addEventListener('contextmenu', (e) => {
   if (e.target.tagName === 'IMG') e.preventDefault();
 });
 
-const navToggle = document.getElementById('navToggle');
-const navMenu = document.getElementById('navMenu');
-const navOverlay = document.getElementById('navOverlay');
 const header = document.querySelector('.header');
 const preloader = document.getElementById('site-preloader');
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,6 +10,43 @@ let smoothScrollRaf = null;
 let preloaderDone = false;
 let startDecodeSequence = null; // To be populated later
 const startBtn = document.getElementById('startBtn');
+const preloaderPrompt = preloader?.querySelector('.preloader-prompt');
+if (preloaderPrompt && !document.documentElement.classList.contains('is-project-preview')) {
+  const prompts = [
+    ['Keep smiling', 'ri-emotion-happy-line'],
+    ['Stay hydrated', 'ri-drop-line'],
+    ['Grab coffee', 'ri-cup-line'],
+  ];
+  const promptKey = 'portfolio-intro-prompt';
+  const promptIcon = preloader.querySelector('.preloader-prompt-icon');
+
+  try {
+    const savedIndex = Number(localStorage.getItem(promptKey));
+    const index = Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < prompts.length ? savedIndex : 0;
+    const [prompt, icon] = prompts[index];
+    preloaderPrompt.textContent = prompt;
+    promptIcon.className = `preloader-prompt-icon ${icon}`;
+    localStorage.setItem(promptKey, String((index + 1) % prompts.length));
+  } catch {
+    // The initial prompt remains available when storage is disabled.
+  }
+}
+
+const preloaderSignature = preloader?.querySelector('.preloader-watermark');
+if (preloaderSignature && !prefersReducedMotion) {
+  preloaderSignature.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+    const { left, width } = preloaderSignature.getBoundingClientRect();
+    preloaderSignature.style.setProperty('--signature-light', `${(event.clientX - left) / width * 100}%`);
+    preloaderSignature.classList.add('is-illuminated');
+  });
+
+  preloaderSignature.addEventListener('pointerleave', () => {
+    preloaderSignature.classList.remove('is-illuminated');
+    preloaderSignature.style.removeProperty('--signature-light');
+  });
+}
+
 const navBrand = document.querySelector('.nav-brand');
 let greetingTransitionTimer = null;
 const greetingLetters = [...document.querySelectorAll('.nav-greeting--english > span')];
@@ -84,6 +118,8 @@ function finishPreload() {
     }
 
     preloader.classList.add('is-hidden');
+    preloader.inert = true;
+    document.getElementById('main')?.focus({ preventScroll: true });
   }
 
   // Cinematic Timing: Delay entrance animations
@@ -97,10 +133,10 @@ window.finishPreload = finishPreload;
 if (startBtn) {
   startBtn.addEventListener('click', finishPreload);
 } else {
-  // Safe fallback if button doesn't exist
   window.addEventListener('load', finishPreload);
-  window.setTimeout(finishPreload, 6000);
 }
+
+window.setTimeout(finishPreload, 6000);
 
 function clearMainHashFromUrl() {
   if (window.location.hash !== '#main' || !history.replaceState) return;
@@ -116,14 +152,6 @@ function syncHeaderOffset() {
 syncHeaderOffset();
 window.addEventListener('load', syncHeaderOffset);
 window.addEventListener('resize', syncHeaderOffset);
-
-function closeNav() {
-  navMenu?.classList.remove('open');
-  navOverlay?.classList.remove('visible');
-  navToggle?.classList.remove('active');
-  navToggle?.setAttribute('aria-expanded', 'false');
-  document.body.style.overflow = '';
-}
 
 function smoothScrollToY(targetY, duration = 650) {
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
@@ -162,6 +190,7 @@ function smoothScrollToY(targetY, duration = 650) {
 }
 
 document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+  if (anchor.closest('.projects-index')) return;
   anchor.addEventListener('click', function (e) {
     const href = this.getAttribute('href');
     if (href === '#') return;
@@ -170,8 +199,8 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     e.preventDefault();
     const headerOffset = header?.offsetHeight || 0;
     const targetY = target.getBoundingClientRect().top + window.scrollY - headerOffset;
+    if (target.getAttribute('tabindex') === '-1') target.focus({ preventScroll: true });
     smoothScrollToY(targetY);
-    closeNav();
   });
 });
 
@@ -195,19 +224,100 @@ const themeToggle = document.getElementById('themeToggle');
 function setTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   localStorage.setItem('theme', theme);
+  const nextThemeLabel = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+  themeToggle?.setAttribute('aria-label', nextThemeLabel);
+  themeToggle?.setAttribute('title', nextThemeLabel);
 }
-setTheme(localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+setTheme(localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
 themeToggle?.addEventListener('click', () => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
 
-// Mobile menu
-navToggle?.addEventListener('click', () => {
-  const isOpen = navMenu?.classList.toggle('open');
-  navOverlay?.classList.toggle('visible', isOpen);
-  navToggle?.classList.toggle('active', isOpen);
-  navToggle?.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-  document.body.style.overflow = isOpen ? 'hidden' : '';
+const navDisclosure = document.getElementById('navDisclosure');
+const navActions = document.getElementById('navActions');
+if (navDisclosure && navActions) {
+  function setNavExpanded(expanded) {
+    navDisclosure.setAttribute('aria-expanded', String(expanded));
+    navDisclosure.setAttribute('aria-label', expanded ? 'Close menu' : 'Open menu');
+    if (expanded) {
+      navActions.querySelector('a')?.focus();
+    } else {
+      navDisclosure.focus();
+    }
+  }
+
+  navDisclosure.hidden = false;
+  navDisclosure.addEventListener('click', () => setNavExpanded(navDisclosure.getAttribute('aria-expanded') !== 'true'));
+  navDisclosure.parentElement.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && navDisclosure.getAttribute('aria-expanded') === 'true' && navDisclosure.offsetWidth) {
+      event.preventDefault();
+      setNavExpanded(false);
+    }
+  });
+}
+
+// Render the live site at desktop width and scale it to its preview card.
+const livePreviews = document.querySelectorAll('[data-live-preview]');
+if (livePreviews.length && typeof ResizeObserver !== 'undefined') {
+  const previewWidth = 1440;
+  const previewHeight = 714;
+  const resizePreviews = new ResizeObserver(entries => {
+    entries.forEach(({ target, contentRect }) => {
+      target.style.setProperty('--preview-scale', contentRect.width / previewWidth);
+    });
+  });
+
+  livePreviews.forEach(preview => {
+    const url = new URL(preview.dataset.livePreview, window.location.href);
+    const sameOrigin = url.origin === window.location.origin;
+    const frame = document.createElement('iframe');
+    frame.className = 'project-live-preview';
+    frame.title = preview.querySelector('img').alt;
+    frame.width = previewWidth;
+    frame.height = previewHeight;
+    frame.tabIndex = -1;
+    frame.setAttribute('aria-hidden', 'true');
+
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 8000);
+    const frameReady = new Promise((resolve, reject) => {
+      const fail = () => reject(new Error('Preview unavailable'));
+      controller.signal.addEventListener('abort', fail, { once: true });
+      frame.addEventListener('error', fail, { once: true });
+      frame.addEventListener('load', () => {
+        if (sameOrigin && !frame.contentDocument?.documentElement.classList.contains('is-project-preview')) {
+          fail();
+          return;
+        }
+        resolve();
+      }, { once: true });
+    });
+    const siteAvailable = fetch(url, { method: 'HEAD', mode: 'no-cors', signal: controller.signal })
+      .then(response => {
+        if (!response.ok && response.type !== 'opaque') throw new Error('Preview site unavailable');
+      });
+
+    Promise.all([frameReady, siteAvailable])
+      .then(() => frame.classList.add('is-loaded'))
+      .catch(() => {
+        controller.abort();
+        frame.remove();
+        preview.classList.add('is-unavailable');
+        resizePreviews.unobserve(preview);
+      })
+      .finally(() => window.clearTimeout(timeout));
+
+    frame.src = url.href;
+    preview.appendChild(frame);
+    resizePreviews.observe(preview);
+  });
+}
+
+document.querySelectorAll('.project-stack-toggle').forEach(button => {
+  button.addEventListener('click', () => {
+    const expanded = button.getAttribute('aria-expanded') === 'true';
+    button.setAttribute('aria-expanded', String(!expanded));
+  });
+  button.hidden = false;
 });
-navOverlay?.addEventListener('click', closeNav);
 
 // Back to top
 const backToTop = document.getElementById('backToTop');
@@ -492,7 +602,7 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined' && !pref
 
 
 // === Fully Animated Premium Custom Cursor ===
-const interactiveSelector = 'a, button, input, .btn-primary, .focus-visual, .nav-toggle, .theme-toggle, .work-link, .contact-link';
+const interactiveSelector = 'a, button, input, .btn-primary, .focus-visual, .theme-toggle, .work-link, .contact-link';
 
 function spawnNoteBurst(x, y, count = 6) {
   const notes = ['\u2669', '\u266A', '\u266B', '\u266C'];
@@ -510,11 +620,13 @@ function spawnNoteBurst(x, y, count = 6) {
   }
 }
 
-const isTouchDevice = ('ontouchstart' in window) && (window.innerWidth <= 768);
+const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const canAnimateCursor = typeof gsap !== 'undefined' && hasFinePointer && !prefersReducedMotion;
 
-if (!isTouchDevice) {
+if (canAnimateCursor) {
   const customCursor = document.createElement('div');
   customCursor.className = 'custom-cursor';
+  customCursor.setAttribute('aria-hidden', 'true');
   customCursor.innerHTML = '<i class="ri-music-2-fill" aria-hidden="true"></i>';
   document.body.appendChild(customCursor);
 
@@ -553,7 +665,7 @@ if (!isTouchDevice) {
   document.addEventListener('pointerout', (e) => {
     if (activeHover) {
       const next = e.relatedTarget;
-      if (!next || !next.closest(interactiveSelector)) setHoverState(false);
+      if (!(next instanceof Element) || !next.closest(interactiveSelector)) setHoverState(false);
     }
   });
 
@@ -568,18 +680,18 @@ if (!isTouchDevice) {
       spawnNoteBurst(x, y, 6);
     }
   });
-} else {
+} else if (!prefersReducedMotion) {
   document.addEventListener('click', (e) => {
     if (e.target.closest('.hero-content')) return;
     const x = e.clientX || window.innerWidth / 2;
     const y = e.clientY || window.innerHeight / 2;
     spawnNoteBurst(x, y, 6);
   });
-};
+}
 
   // === Creative Magnetic Hero Image Interaction ===
   const heroWrap = document.querySelector('.hero-image-wrap');
-  if (heroWrap) {
+  if (heroWrap && canAnimateCursor) {
     heroWrap.addEventListener('mousemove', (e) => {
       const rect = heroWrap.getBoundingClientRect();
       const x = e.clientX - rect.left - rect.width / 2;

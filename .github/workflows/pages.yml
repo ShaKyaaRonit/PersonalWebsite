@@ -41,7 +41,7 @@ jobs:
       - name: Build Pages artifact
         run: |
           mkdir -p dist
-          cp -R assets css javascript vendor index.html CNAME Home dist/
+          cp -R assets css javascript vendor index.html projects.html CNAME Home dist/
           touch dist/.nojekyll
 
       - name: Upload Pages artifact
