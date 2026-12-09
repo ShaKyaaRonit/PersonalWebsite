@@ -189,7 +189,7 @@ function setTheme(theme) {
   themeToggle?.setAttribute('aria-label', nextThemeLabel);
   themeToggle?.setAttribute('title', nextThemeLabel);
 }
-setTheme(localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+setTheme(localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
 themeToggle?.addEventListener('click', () => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
 
 const navDisclosure = document.getElementById('navDisclosure');
