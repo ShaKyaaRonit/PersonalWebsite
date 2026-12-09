@@ -10,6 +10,43 @@ let smoothScrollRaf = null;
 let preloaderDone = false;
 let startDecodeSequence = null; // To be populated later
 const startBtn = document.getElementById('startBtn');
+const preloaderPrompt = preloader?.querySelector('.preloader-prompt');
+if (preloaderPrompt && !document.documentElement.classList.contains('is-project-preview')) {
+  const prompts = [
+    ['Keep smiling', 'ri-emotion-happy-line'],
+    ['Stay hydrated', 'ri-drop-line'],
+    ['Grab coffee', 'ri-cup-line'],
+  ];
+  const promptKey = 'portfolio-intro-prompt';
+  const promptIcon = preloader.querySelector('.preloader-prompt-icon');
+
+  try {
+    const savedIndex = Number(localStorage.getItem(promptKey));
+    const index = Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < prompts.length ? savedIndex : 0;
+    const [prompt, icon] = prompts[index];
+    preloaderPrompt.textContent = prompt;
+    promptIcon.className = `preloader-prompt-icon ${icon}`;
+    localStorage.setItem(promptKey, String((index + 1) % prompts.length));
+  } catch {
+    // The initial prompt remains available when storage is disabled.
+  }
+}
+
+const preloaderSignature = preloader?.querySelector('.preloader-watermark');
+if (preloaderSignature && !prefersReducedMotion) {
+  preloaderSignature.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+    const { left, width } = preloaderSignature.getBoundingClientRect();
+    preloaderSignature.style.setProperty('--signature-light', `${(event.clientX - left) / width * 100}%`);
+    preloaderSignature.classList.add('is-illuminated');
+  });
+
+  preloaderSignature.addEventListener('pointerleave', () => {
+    preloaderSignature.classList.remove('is-illuminated');
+    preloaderSignature.style.removeProperty('--signature-light');
+  });
+}
+
 const navBrand = document.querySelector('.nav-brand');
 let greetingTransitionTimer = null;
 const greetingLetters = [...document.querySelectorAll('.nav-greeting--english > span')];
@@ -81,6 +118,8 @@ function finishPreload() {
     }
 
     preloader.classList.add('is-hidden');
+    preloader.inert = true;
+    document.getElementById('main')?.focus({ preventScroll: true });
   }
 
   // Cinematic Timing: Delay entrance animations
@@ -94,10 +133,10 @@ window.finishPreload = finishPreload;
 if (startBtn) {
   startBtn.addEventListener('click', finishPreload);
 } else {
-  // Safe fallback if button doesn't exist
   window.addEventListener('load', finishPreload);
-  window.setTimeout(finishPreload, 6000);
 }
+
+window.setTimeout(finishPreload, 6000);
 
 function clearMainHashFromUrl() {
   if (window.location.hash !== '#main' || !history.replaceState) return;
