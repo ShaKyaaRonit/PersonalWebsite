@@ -24,8 +24,8 @@
   <link rel="stylesheet" href="./vendor/fontsource/syne/700.css">
   <link rel="stylesheet" href="./vendor/fontsource/syne/800.css">
   <link href="./vendor/remixicon/fonts/remixicon.css" rel="stylesheet">
-  <link rel="stylesheet" href="./css/global.css?v=20260730-39">
-  <link rel="stylesheet" href="./css/projects.css?v=28">
+  <link rel="stylesheet" href="./css/global.css?v=20260730-40">
+  <link rel="stylesheet" href="./css/projects.css?v=34">
 </head>
 
 <body>
@@ -130,7 +130,7 @@
               </button>
             </div>
             <div class="project-details">
-              <p class="project-description">My portfolio for software and music, with light and dark themes, animated interactions, and an embedded SoundCloud player.</p>
+              <p class="project-description">A collection of my work across two mediums, from building for the web to producing original music.</p>
               <div class="project-stack" id="portfolio-stack">
                 <p>Tech stack</p>
                 <ul aria-label="Personal Website tech stack" role="list">
@@ -150,29 +150,36 @@
         <div class="project-section-heading">
           <h2 id="sound-heading">Music Production</h2>
           <a class="project-link" href="https://soundcloud.com/ronitssh/tracks">
-            All tracks <i class="ri-arrow-right-up-line" aria-hidden="true"></i>
+            All tracks on SoundCloud <i class="ri-arrow-right-up-line" aria-hidden="true"></i>
           </a>
         </div>
 
         <details class="project-card sound-preview">
-          <summary class="project-preview">
-            <span class="sound-mark" aria-hidden="true"><i class="ri-soundcloud-line"></i></span>
-            <span class="sound-copy">
-              <strong>SoundCloud</strong>
-              <span>My recordings, collected in one place.</span>
+          <summary class="sound-toggle">
+            <i class="ri-soundcloud-line sound-toggle-mark" aria-hidden="true"></i>
+            <span class="sound-toggle-copy">
+              <strong class="sound-toggle-title">SoundCloud</strong>
+              <span class="sound-toggle-description">My recordings, collected in one place.</span>
             </span>
-            <span class="sound-control">
-              <span class="sound-label-closed">Open player <i class="ri-play-circle-line" aria-hidden="true"></i></span>
-              <span class="sound-label-open">Hide player <i class="ri-subtract-line" aria-hidden="true"></i></span>
-            </span>
+            <span class="sound-toggle-label sound-toggle-open">Open player <i class="ri-play-circle-line" aria-hidden="true"></i></span>
+            <span class="sound-toggle-label sound-toggle-close">Hide player <i class="ri-subtract-line" aria-hidden="true"></i></span>
           </summary>
-          <iframe
-            class="sound-player"
-            title="Ronit Shakya’s SoundCloud tracks"
-            loading="lazy"
-            height="360"
-            src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fronitssh&amp;color=%234f46e5&amp;auto_play=false&amp;show_artwork=false&amp;show_comments=false&amp;show_reposts=false&amp;show_teaser=false&amp;hide_related=true&amp;visual=false">
-          </iframe>
+          <template class="sound-embed">
+            <iframe
+              class="sound-player"
+              title="Ronit Shakya’s SoundCloud tracks"
+              allow="autoplay"
+              height="380"
+              src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fronitssh&amp;color=%234f46e5&amp;auto_play=false&amp;sharing=true&amp;show_artwork=false&amp;show_user=false&amp;show_comments=false&amp;show_playcount=false&amp;show_reposts=false&amp;show_teaser=false&amp;hide_related=true&amp;visual=false">
+            </iframe>
+          </template>
+          <div class="sound-library" hidden>
+            <h3 id="sound-tracks-heading">Tracks</h3>
+            <ul class="sound-tracks" tabindex="0" aria-labelledby="sound-tracks-heading"></ul>
+          </div>
+          <noscript>
+            <a class="project-link" href="https://soundcloud.com/ronitssh/tracks">Listen on SoundCloud</a>
+          </noscript>
         </details>
       </section>
 
@@ -194,6 +201,8 @@
       <i class="ri-arrow-up-s-line"></i>
     </button>
   </div>
+  <script defer src="https://w.soundcloud.com/player/api.js"></script>
+  <script defer src="./javascript/sound-tracks.js?v=3"></script>
   <script src="./vendor/gsap/gsap.min.js"></script>
   <script src="./javascript/script.js?v=20260730-37"></script>
 </body>

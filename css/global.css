@@ -134,7 +134,7 @@ html.is-loading .skip-link {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  inline-size: min(21rem, calc(100vw - 2rem));
+  inline-size: min(clamp(16rem, 72vw, 21rem), calc(100vw - 2rem));
   padding: 4px;
   border: 1px solid #594d43;
   border-radius: 9px;
@@ -188,14 +188,11 @@ html.is-loading .skip-link {
   line-height: 1;
 }
 
-@media (max-width: 360px) {
-  .preloader-entry {
-    inline-size: calc(100vw - 1.5rem);
-  }
-
+@media (max-width: 480px) {
   .preloader-reminder {
     gap: 0.3rem;
     padding-inline: 0.45rem;
+    font-size: 0.75rem;
   }
 
   .premium-start-btn {
@@ -210,6 +207,21 @@ html.is-loading .skip-link {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .preloader-entry {
+    animation: preloader-entry-in 440ms ease-out 120ms backwards;
+  }
+
+  .preloader-entry:focus-within {
+    animation: none;
+  }
+
+  @keyframes preloader-entry-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
   .preloader-record::before {
     position: absolute;
     inset: 3px;
