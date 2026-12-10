@@ -153,21 +153,26 @@ syncHeaderOffset();
 window.addEventListener('load', syncHeaderOffset);
 window.addEventListener('resize', syncHeaderOffset);
 
-function smoothScrollToY(targetY, duration = 650) {
+function cancelSmoothScroll() {
+  if (smoothScrollRaf !== null) cancelAnimationFrame(smoothScrollRaf);
+  smoothScrollRaf = null;
+}
+
+function smoothScrollToY(targetY, duration = 1000) {
+  cancelSmoothScroll();
+  wheelTarget = null;
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   const finalY = Math.min(Math.max(targetY, 0), maxScroll);
 
   if (prefersReducedMotion) {
-    window.scrollTo(0, finalY);
+    window.scrollTo({ top: finalY, behavior: 'instant' });
     return;
   }
-
-  if (smoothScrollRaf) cancelAnimationFrame(smoothScrollRaf);
 
   const startY = window.scrollY;
   const distance = finalY - startY;
   if (Math.abs(distance) < 1) {
-    window.scrollTo(0, finalY);
+    window.scrollTo({ top: finalY, behavior: 'instant' });
     return;
   }
 
@@ -178,7 +183,7 @@ function smoothScrollToY(targetY, duration = 650) {
     const elapsed = now - startTime;
     const progress = Math.min(elapsed / duration, 1);
     const eased = easeInOutCubic(progress);
-    window.scrollTo(0, startY + distance * eased);
+    window.scrollTo({ top: startY + distance * eased, behavior: 'instant' });
     if (progress < 1) {
       smoothScrollRaf = requestAnimationFrame(step);
     } else {
@@ -187,6 +192,64 @@ function smoothScrollToY(targetY, duration = 650) {
   };
 
   smoothScrollRaf = requestAnimationFrame(step);
+}
+
+let wheelTarget = null;
+let wheelPosition = 0;
+let wheelTime = 0;
+
+function stepWheelScroll(now) {
+  const distance = wheelTarget - wheelPosition;
+  const remaining = Math.abs(distance);
+  const ease = 1 - Math.exp(-(now - wheelTime) / 145);
+  wheelTime = now;
+  wheelPosition = remaining < 0.5 ? wheelTarget : wheelPosition + distance * ease;
+  window.scrollTo({ top: wheelPosition, behavior: 'instant' });
+
+  smoothScrollRaf = remaining < 0.5 ? null : requestAnimationFrame(stepWheelScroll);
+  if (smoothScrollRaf === null) wheelTarget = null;
+}
+
+function stopWheelScroll() {
+  if (wheelTarget === null) return;
+  cancelSmoothScroll();
+  wheelTarget = null;
+}
+
+if (!prefersReducedMotion) {
+  window.addEventListener('wheel', event => {
+    const mode = event.deltaMode;
+    if (event.defaultPrevented || !event.cancelable || event.ctrlKey || event.shiftKey ||
+        Math.abs(event.deltaX) > Math.abs(event.deltaY) || !event.deltaY ||
+        document.documentElement.classList.contains('is-loading')) return;
+
+    const scrollingElement = document.scrollingElement;
+    const maxScroll = scrollingElement.scrollHeight - scrollingElement.clientHeight;
+    if (maxScroll <= 0) return;
+
+    for (const element of event.composedPath()) {
+      if (element === document.body || element === scrollingElement) break;
+      if (element instanceof Element && element.scrollHeight > element.clientHeight &&
+          /^(auto|scroll)$/.test(getComputedStyle(element).overflowY)) {
+        stopWheelScroll();
+        return;
+      }
+    }
+
+    event.preventDefault();
+    const unit = mode === 1 ? 16 : mode === 2 ? window.innerHeight : 1;
+    if (wheelTarget === null) {
+      cancelSmoothScroll();
+      wheelPosition = window.scrollY;
+      wheelTime = performance.now();
+      wheelTarget = wheelPosition;
+      smoothScrollRaf = requestAnimationFrame(stepWheelScroll);
+    }
+    wheelTarget = Math.min(maxScroll, Math.max(0, wheelTarget + event.deltaY * unit * 0.75));
+  }, { passive: false });
+
+  window.addEventListener('keydown', stopWheelScroll);
+  window.addEventListener('pointerdown', stopWheelScroll);
 }
 
 document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
@@ -437,15 +500,17 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined' && !pref
     });
   }
 
-  // === Infinite Levitation ===
-  gsap.to('.hero-image-wrap', {
-    y: -12,
-    duration: 3,
-    ease: 'sine.inOut',
-    yoyo: true,
-    repeat: -1,
-    delay: 1.4 // Starts exactly as entrance animation finishes
-  });
+  const heroWrap = document.querySelector('.hero-image-wrap');
+  if (heroWrap) {
+    gsap.to(heroWrap, {
+      y: -12,
+      duration: 3,
+      ease: 'sine.inOut',
+      yoyo: true,
+      repeat: -1,
+      delay: 1.4
+    });
+  }
 
   // === Ambient Music Particles ===
   const particleContainer = document.createElement('div');
@@ -510,69 +575,6 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined' && !pref
     });
   }
 
-  // === Ultra-Premium 3D Magnetic Image Tilt ===
-  const heroImage = document.getElementById('heroImage');
-  const heroFrame = document.querySelector('.hero-image-frame');
-
-  if (heroImage && heroFrame) {
-    heroFrame.addEventListener('mousemove', (e) => {
-      const rect = heroFrame.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-
-      const distanceX = x - centerX;
-      const distanceY = y - centerY;
-
-      const rotateX = -distanceY * 0.08;
-      const rotateY = distanceX * 0.08;
-
-      // Smooth 3D tilt of the container
-      gsap.to(heroFrame, {
-        rotationX: rotateX,
-        rotationY: rotateY,
-        x: distanceX * 0.15,
-        y: distanceY * 0.15,
-        duration: 0.6,
-        ease: 'power2.out',
-        transformPerspective: 1200
-      });
-      // Add subtle glow tracing the mouse
-      heroFrame.style.boxShadow = `${-rotateY}px ${rotateX}px 40px rgba(79, 70, 229, 0.4)`;
-
-      // Secondary parallax on the image inside for immense depth
-      gsap.to(heroImage, {
-        x: distanceX * 0.06,
-        y: distanceY * 0.06,
-        scale: 1.08,
-        duration: 0.6,
-        ease: 'power2.out'
-      });
-    });
-
-    heroFrame.addEventListener('mouseleave', () => {
-      gsap.to(heroFrame, {
-        rotationX: 0,
-        rotationY: 0,
-        x: 0,
-        y: 0,
-        boxShadow: 'var(--shadow)',
-        duration: 1.2,
-        ease: 'elastic.out(1, 0.3)'
-      });
-
-      gsap.to(heroImage, {
-        x: 0,
-        y: 0,
-        scale: 1,
-        duration: 1.2,
-        ease: 'elastic.out(1, 0.3)'
-      });
-    });
-  }
-
   // Focus section scroll reveal
   gsap.from('.focus-heading, .focus-hint', {
     scrollTrigger: {
@@ -620,6 +622,8 @@ function spawnNoteBurst(x, y, count = 6) {
   }
 }
 
+const heroVisual = document.querySelector('.hero-visual');
+const heroFrame = heroVisual?.querySelector('.hero-image-frame');
 const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const canAnimateCursor = typeof gsap !== 'undefined' && hasFinePointer && !prefersReducedMotion;
 
@@ -672,7 +676,7 @@ if (canAnimateCursor) {
   document.addEventListener('click', (e) => {
     const x = e.clientX || window.innerWidth / 2;
     const y = e.clientY || window.innerHeight / 2;
-    if (e.target.closest('.hero-content')) return;
+    if (e.target.closest('.hero-content, .hero-image-frame')) return;
     if (e.target.closest('.hero-visual, .custom-cursor, ' + interactiveSelector)) {
       spawnNoteBurst(x, y, 12);
       gsap.fromTo(customCursor, { scale: 0.8 }, { scale: 1.25, duration: 0.4, ease: "elastic.out(1, 0.4)" });
@@ -682,33 +686,90 @@ if (canAnimateCursor) {
   });
 } else if (!prefersReducedMotion) {
   document.addEventListener('click', (e) => {
-    if (e.target.closest('.hero-content')) return;
+    if (e.target.closest('.hero-content, .hero-image-frame')) return;
     const x = e.clientX || window.innerWidth / 2;
     const y = e.clientY || window.innerHeight / 2;
     spawnNoteBurst(x, y, 6);
   });
 }
 
-  // === Creative Magnetic Hero Image Interaction ===
-  const heroWrap = document.querySelector('.hero-image-wrap');
-  if (heroWrap && canAnimateCursor) {
-    heroWrap.addEventListener('mousemove', (e) => {
-      const rect = heroWrap.getBoundingClientRect();
-      const x = e.clientX - rect.left - rect.width / 2;
-      const y = e.clientY - rect.top - rect.height / 2;
-      gsap.to(heroWrap, {
-        x: x * 0.15,
-        y: y * 0.15,
-        rotateX: y * -0.05,
-        rotateY: x * 0.05,
-        duration: 0.4,
-        ease: 'power2.out'
-      });
-    });
-    heroWrap.addEventListener('mouseleave', () => {
-      gsap.to(heroWrap, { x: 0, y: 0, rotateX: 0, rotateY: 0, duration: 0.8, ease: 'elastic.out(1, 0.3)' });
+if (heroFrame) {
+  const heart = document.createElement('i');
+  heart.className = 'ri-heart-fill hero-image-heart';
+  heart.setAttribute('aria-hidden', 'true');
+  heroFrame.appendChild(heart);
+
+  if (!prefersReducedMotion) {
+    heroFrame.addEventListener('click', (event) => {
+      if (event.detail === 1) spawnNoteBurst(event.clientX, event.clientY, 3);
     });
   }
 
+  const heartKeyframes = prefersReducedMotion
+    ? [{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }]
+    : [
+        { opacity: 0, transform: 'scale(0.45)', easing: 'ease-out' },
+        { opacity: 1, transform: 'scale(1.18)', offset: 0.26, easing: 'ease-in-out' },
+        { opacity: 1, transform: 'scale(1)', offset: 0.45 },
+        { opacity: 1, transform: 'scale(1)', offset: 0.68, easing: 'ease-in' },
+        { opacity: 0, transform: 'scale(0.9)' }
+      ];
 
-  // === Mask tracking circle removed as requested ('remove the circle') ===
+  let heartAnimation;
+  heroFrame.addEventListener('dblclick', () => {
+    heartAnimation?.cancel();
+    heartAnimation = heart.animate(heartKeyframes, { duration: 850 });
+  });
+}
+
+if (heroFrame && canAnimateCursor) {
+  const light = document.createElement('div');
+  light.className = 'hero-image-light';
+  light.setAttribute('aria-hidden', 'true');
+  heroFrame.appendChild(light);
+
+  gsap.set(light, { xPercent: -50, yPercent: -50 });
+  const moveLightX = gsap.quickTo(light, 'x', { duration: 0.35, ease: 'power2.out' });
+  const moveLightY = gsap.quickTo(light, 'y', { duration: 0.35, ease: 'power2.out' });
+  const tiltX = gsap.quickTo(heroFrame, 'rotationX', { duration: 0.5, ease: 'power2.out' });
+  const tiltY = gsap.quickTo(heroFrame, 'rotationY', { duration: 0.5, ease: 'power2.out' });
+  gsap.set(heroFrame, { transformPerspective: 1200 });
+
+  const resetPortrait = () => {
+    if (!light.classList.contains('is-visible')) return;
+    light.classList.remove('is-visible');
+    tiltX(0);
+    tiltY(0);
+  };
+
+  document.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch') return;
+
+    const rect = heroVisual.getBoundingClientRect();
+    const size = heroFrame.offsetWidth;
+    if (!size) return;
+    const x = event.clientX - (rect.left + rect.width / 2);
+    const y = event.clientY - (rect.top + rect.height / 2);
+    if (Math.hypot(x, y) > size / 2 + 28) {
+      resetPortrait();
+      return;
+    }
+
+    const lightX = gsap.utils.clamp(0, size, size / 2 + x);
+    const lightY = gsap.utils.clamp(0, size, size / 2 + y);
+    if (light.classList.contains('is-visible')) {
+      moveLightX(lightX);
+      moveLightY(lightY);
+    } else {
+      moveLightX(lightX, lightX);
+      moveLightY(lightY, lightY);
+      light.classList.add('is-visible');
+    }
+    tiltX(gsap.utils.clamp(-5, 5, -10 * y / size));
+    tiltY(gsap.utils.clamp(-5, 5, 10 * x / size));
+  });
+
+  document.documentElement.addEventListener('pointerleave', resetPortrait);
+  document.addEventListener('pointercancel', resetPortrait);
+  window.addEventListener('blur', resetPortrait);
+}

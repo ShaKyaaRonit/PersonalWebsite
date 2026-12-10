@@ -795,20 +795,8 @@ html.is-loading .skip-link {
   border-radius: 50%;
   overflow: hidden;
   box-shadow: var(--shadow);
-}
-
-@keyframes orbit-spin {
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-.hero-image-frame {
-  position: relative;
-  border-radius: 50%;
-  overflow: hidden;
-  box-shadow: var(--shadow);
-  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .hero-image-frame::before {
@@ -831,7 +819,36 @@ html.is-loading .skip-link {
   aspect-ratio: 1;
   object-fit: cover;
   display: block;
-  will-change: transform;
+}
+
+.hero-image-light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 85%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(255, 236, 211, 0.28), transparent 68%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.hero-image-light.is-visible {
+  opacity: 1;
+}
+
+.hero-image-heart {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  color: #fff;
+  font-size: clamp(3.5rem, 12vw, 7rem);
+  line-height: 1;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  opacity: 0;
 }
 
 /* === Focus Section === */
@@ -1369,19 +1386,6 @@ button:focus-visible {
   100% {
     transform: scale(1.1) translate(2%, 2%);
   }
-}
-
-.hero-visual {
-  perspective: 1400px;
-  transform-style: preserve-3d;
-}
-
-.hero-image-frame {
-  transform-style: preserve-3d;
-}
-
-.hero-image-wrap {
-  transform-style: preserve-3d;
 }
 
 .ambient-particles {
